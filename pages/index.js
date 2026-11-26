@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import {
   LayoutDashboard, Target, Mail, Plus, X, Download, Trash2,
   Edit3, Send, Copy, Check, Loader2, ClipboardPaste, Users,
-  MapPin, Award, RefreshCw, AlertCircle,
+  MapPin, Award, RefreshCw, AlertCircle, Megaphone,
 } from "lucide-react";
+import MediaContent from "../components/MediaContent";
 
 const C = {
   navy: "#062a5e", navyDeep: "#041d40", navy2: "#0a3a7a",
@@ -191,6 +192,7 @@ export default function App() {
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "recruiting", label: "Top Recruiting", icon: Target },
     { id: "camp", label: "Camp List · Emails", icon: Mail },
+    { id: "media", label: "Media & Content", icon: Megaphone },
   ];
 
   return (
@@ -254,7 +256,9 @@ export default function App() {
         </aside>
 
         <main style={{ flex: 1, padding: 22, overflow: "auto" }}>
-          {loading ? (
+          {page === "media" ? (
+            <MediaContent />
+          ) : loading ? (
             <div style={{ display: "grid", placeItems: "center", height: 300 }}>
               <div style={{ textAlign: "center", color: "#7c8aa3" }}>
                 <Loader2 size={32} className="spin" style={{ marginBottom: 12 }} />

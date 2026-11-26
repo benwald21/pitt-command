@@ -5,3 +5,6 @@ node_modules
 *.local
 .vscode
 npm-debug.log*
+
+# Performance audit workspace - never commit (athlete data)
+/performance-audit

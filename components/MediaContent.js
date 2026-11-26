@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { ArrowUpRight, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { flushSync } from "react-dom";
+import { ArrowUpRight, AlertTriangle, CheckCircle2, XCircle, Download } from "lucide-react";
 import AUDIT from "../data/socialAudit.json";
 
 // ============================================================
@@ -203,6 +204,26 @@ const OL = ({ children }) => <ol style={{ ...P, paddingLeft: 20, display: "flex"
 
 export default function MediaContent({ initialTab = "overview" }) {
   const [tab, setTab] = useState(initialTab);
+  // printAll lays every section out in sequence so the PDF holds the whole report.
+  const [printAll, setPrintAll] = useState(false);
+  const show = (id) => printAll || tab === id;
+
+  useEffect(() => {
+    // Also catch Cmd/Ctrl+P, not just the button.
+    const before = () => flushSync(() => setPrintAll(true));
+    const after = () => setPrintAll(false);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => { window.removeEventListener("beforeprint", before); window.removeEventListener("afterprint", after); };
+  }, []);
+
+  const exportPdf = () => {
+    flushSync(() => setPrintAll(true));
+    const prev = document.title;
+    document.title = "Pitt WSOC Social Audit 2025-26";
+    window.print();
+    document.title = prev;
+  };
   const tabBtn = (id) => ({
     padding: "8px 13px", borderRadius: 9, cursor: "pointer", fontWeight: 700, fontSize: 13,
     background: tab === id ? C.navy : C.panel, color: tab === id ? "#fff" : C.navy,
@@ -210,7 +231,7 @@ export default function MediaContent({ initialTab = "overview" }) {
   });
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+    <div className="media-root" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div style={card({ borderTop: `4px solid ${C.gold}`, display: "flex", flexDirection: "column", gap: 10 })}>
         <div className="rcc-uc" style={{ fontSize: 11.5, color: C.muted }}>Social audit · Jan 2025 – Nov 26, 2026 · public data only</div>
         <h1 style={{ fontSize: 28, fontWeight: 900, color: C.navy, margin: 0 }}>Media &amp; Content</h1>
@@ -218,10 +239,16 @@ export default function MediaContent({ initialTab = "overview" }) {
           Instagram carries the program: <N>{fmtInt(IG_F)}</N> followers and a median of <N>{fmtInt(ry["2026"].median_plays)}</N> plays per reel in 2026.
           Game highlights drive reach, signing-day posts drive conversation, and X and Facebook return a small share of the same attention.
         </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{TABS.map((t) => <button key={t.id} onClick={() => setTab(t.id)} style={tabBtn(t.id)}>{t.label}</button>)}</div>
+        <div className="no-print" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          {TABS.map((t) => <button key={t.id} onClick={() => setTab(t.id)} style={tabBtn(t.id)}>{t.label}</button>)}
+          <button onClick={exportPdf} style={{ ...tabBtn("__pdf"), marginLeft: "auto", background: C.gold, color: C.navy, borderColor: C.gold, display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <Download size={15} /> Export PDF
+          </button>
+        </div>
+        <div className="print-only" style={{ fontSize: 11.5, color: C.muted }}>Exported from Pitt Command Center · public data collected Nov 26, 2026 · every figure's source is listed under Sources.</div>
       </div>
 
-      {tab === "overview" && (
+      {show("overview") && (
         <Stack>
           <Section title="Cross-platform snapshot" sub="Followers on Nov 26, 2026. TikTok and YouTube are Pitt Athletics accounts; the program has none of its own there.">
             <div style={grid(180)}>
@@ -262,7 +289,7 @@ export default function MediaContent({ initialTab = "overview" }) {
         </Stack>
       )}
 
-      {tab === "platforms" && (
+      {show("platforms") && (
         <Stack>
           <Section title="Instagram" sub={`Every reel from 2025 (${ry["2025"].reels}) and 2026 (${ry["2026"].reels}), plus every post of any format Oct 13 – Nov 19, 2026.`}>
             <div style={card()}>
@@ -338,7 +365,7 @@ export default function MediaContent({ initialTab = "overview" }) {
         </Stack>
       )}
 
-      {tab === "peers" && (
+      {show("peers") && (
         <Section title="ACC peers on Instagram" sub="Latest 12 reels per program. Pitt's run Sep 15 – Nov 6, 2026; peers' run into the NCAA tournament, which lifts their numbers.">
           <div style={grid(340)}>
             <div style={card()}>
@@ -355,7 +382,7 @@ export default function MediaContent({ initialTab = "overview" }) {
         </Section>
       )}
 
-      {tab === "takeaways" && (
+      {show("takeaways") && (
         <Stack>
           <Section title="Takeaways for recruiting and visibility" sub="Ordered by expected impact.">
             <div style={card()}>
@@ -388,7 +415,7 @@ export default function MediaContent({ initialTab = "overview" }) {
         </Stack>
       )}
 
-      {tab === "opportunities" && (
+      {show("opportunities") && (
         <Stack>
           <Section title="Side opportunities that point back to Pitt">
             <div style={grid(300)}>
@@ -430,7 +457,7 @@ export default function MediaContent({ initialTab = "overview" }) {
         </Stack>
       )}
 
-      {tab === "sources" && (
+      {show("sources") && (
         <Section title="Sources, date ranges and limits" sub={`Collected ${fmtDate(AUDIT.collectedAt)}. Window: ${AUDIT.window}.`}>
           <div style={grid(340)}>
             {Object.entries(AUDIT).filter(([, v]) => v && v.meta).map(([k, v]) => (

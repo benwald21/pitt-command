@@ -203,9 +203,21 @@ export default function App() {
         input,select,textarea{font-family:inherit}
         ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#c2cad6;border-radius:9px}
         .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+        .print-only{display:none}
+        @media print{
+          @page{size:letter;margin:12mm}
+          html,body{background:#fff!important}
+          .no-print{display:none!important}
+          .print-only{display:block}
+          .print-main{padding:0!important;overflow:visible!important}
+          .media-root>*:nth-child(n+3){break-before:page}
+          tr{break-inside:avoid}
+          h2,h3{break-after:avoid}
+          *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        }
       `}</style>
 
-      <header style={{ background: `linear-gradient(180deg,${C.navy2},${C.navy})`, borderBottom: `4px solid ${C.gold}` }}>
+      <header className="no-print" style={{ background: `linear-gradient(180deg,${C.navy2},${C.navy})`, borderBottom: `4px solid ${C.gold}` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 22px" }}>
           <div style={{ width: 42, height: 42, borderRadius: "50%", background: C.gold, color: C.navy, display: "grid", placeItems: "center", fontWeight: 900, fontSize: 15 }}>PITT</div>
           <div style={{ flex: 1 }}>
@@ -224,7 +236,7 @@ export default function App() {
       </header>
 
       <div style={{ display: "flex", alignItems: "stretch", minHeight: "calc(100vh - 76px)" }}>
-        <aside style={{ width: 218, background: C.navyDeep, padding: "18px 12px", flexShrink: 0 }}>
+        <aside className="no-print" style={{ width: 218, background: C.navyDeep, padding: "18px 12px", flexShrink: 0 }}>
           {nav.map((n) => {
             const active = page === n.id;
             const Icon = n.icon;
@@ -255,7 +267,7 @@ export default function App() {
           </div>
         </aside>
 
-        <main style={{ flex: 1, padding: 22, overflow: "auto" }}>
+        <main className="print-main" style={{ flex: 1, padding: 22, overflow: "auto" }}>
           {page === "media" ? (
             <MediaContent />
           ) : loading ? (
